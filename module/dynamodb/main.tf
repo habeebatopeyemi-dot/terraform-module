@@ -1,15 +1,23 @@
-resource "aws_dynamodb_table" "basic_dynamodb_table" {
+resource "aws_dynamodb_table" "basic_dynamodb-table" {
   name           = var.table_name
-  billing_mode   = "PAY_PER_REQUEST"
-  hash_key       = "UserId"
-  
+  billing_mode   = "PROVISIONED"
+  read_capacity  = 20
+  write_capacity = 20
+  hash_key       = "pk"
+  range_key      = "sk"
+
   attribute {
-    name = "UserId"
+    name = "pk"
+    type = "S"
+  }
+
+  attribute {
+    name = "sk"
     type = "S"
   }
 
   tags = {
     Name        = var.table_name
-    Environment = var.environment
+    Environment = "dev"
   }
 }

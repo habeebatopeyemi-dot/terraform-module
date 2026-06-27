@@ -1,22 +1,5 @@
-module "s3_bucket" {
-    source           = "./module/s3"
-    bucket_name      = "terraform-m4ace-module-practice"
-    environment      = "dev"
-}
-
-module "dynamodb" {
-    source            = "./module/dynamodb"
-    table_name        = "terraform-practice-user-table"
-    environment       = "dev"
-}
-
-module "lambda" {
-    source               = "./module/lambda"
-    lambda_function_name = "practice-processor"
-    environment          = "dev"
-
-  dynamodb_table_name  = module.dev_dynamodb.table_name
-  s3_bucket_arn        = module.dev_s3_bucket.bucket_arn
+provider "aws" {
+    region = "eu-north-1"
 }
 
 module "api_gateway" {
@@ -24,11 +7,49 @@ module "api_gateway" {
   api_name             = "practice-demo-api"
   environment          = "dev"
   
-  lambda_function_name = module.dev_lambda.lambda_function_name
-  lambda_invoke_arn    = module.dev_lambda.lambda_invoke_arn
+  #  Lambda login function attributes
+  login_lambda_function_name  = module.lambda.login_function_name
+  login_lambda_invoke_arn     = module.lambda.login_invoke_arn
+  #  Lambda signup function attributes
+  signup_lambda_function_name = module.lambda.signup_function_name
+  signup_lambda_invoke_arn    = module.lambda.signup_invoke_arn
 }
 
-module "network" {
-  source          = "./module/network"
-  environment = "dev"
+module "cloudfront" {
+  source               = "./module/cloudfront"
+  domain_name          = module.s3.s3_domain_name
+}
+
+module "cognito" {
+  source = "./module/cognito"
+}
+
+module "dynamodb" {
+    source            = "./module/dynamodb"
+    table_name        = "terraform-practice-user-table"
+    environment       = "dev"
+}
+module "lambda" {
+    source                = "./module/lambda"
+    login_role_arn        = module.role.login_role_arn
+    signup_role_arn       = module.role.signup_role_arn
+    environment           = "dev"
+    dynamodb_table_name   = module.dynamodb.table_name
+    s3_bucket_arn         = module.s3.bucket_arn
+    lambda_function_names = ["login_function", "signup_function"]
+}
+
+#module "network" {
+  #source          = "./module/network"
+  #environment = "dev"
+#}
+
+module "s3" {
+    source           = "./module/s3"
+    bucket_name      = "my-terraform-practice-s3-bucket"
+    environment      = "dev"
+}
+
+module "role" {
+    source = "./module/role"
 }

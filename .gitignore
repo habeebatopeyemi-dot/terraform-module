@@ -1,7 +1,7 @@
 # Local .terraform directories
 **/.terraform/*
 
-# .tfstate files (contain secrets!)
+# .tfstate files 
 *.tfstate
 *.tfstate.*
 

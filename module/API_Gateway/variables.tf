@@ -3,14 +3,24 @@ variable "api_name" {
     description = "the name of the API Gateway REST API"
 }
 
-variable "lambda_invoke_arn" {
+variable "login_lambda_invoke_arn" {
     type = string
-    description = "the invoke ARN of the lambda function"
+    description = "the invoke ARN of the login lambda function"
 }
 
-variable "lambda_function_name" {
+variable "login_lambda_function_name" {
     type = string
-    description = "the name of the lambda function"
+    description = "the name of the login lambda function"
+}
+
+variable "signup_lambda_invoke_arn" {
+    type = string
+    description = "the invoke ARN of the signup lambda function"
+}
+
+variable "signup_lambda_function_name" {
+    type = string
+    description = "the name of the signup lambda function"
 }
 
 variable "environment" {

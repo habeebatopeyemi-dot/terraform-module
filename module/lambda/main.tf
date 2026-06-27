@@ -1,54 +1,47 @@
-data "aws_iam_policy_document" "assume_role" {
-  statement {
-    effect = "Allow"
+#  Lambda login function
+resource "aws_lambda_function" "login_function" {
+  filename      = data.archive_file.login.output_path
+  function_name = "login_function"
+  role          = var.login_role_arn
+  handler       = "login.handler"
+  code_sha256   = data.archive_file.login.output_base64sha256
 
-    principals {
-      type        = "Service"
-      identifiers = ["lambda.amazonaws.com"]
-    }
-
-    actions = ["sts:AssumeRole"]
-  }
-}
-
-resource "aws_iam_role" "lambda_role" {
-  name               = var.lambda_function_name
-  assume_role_policy = data.aws_iam_policy_document.assume_role.json
-}
-
-resource "aws_iam_role_policy" "lambda_logging" {
-  name = "lambda-cloudwatch-permissions"
-  role = aws_iam_role.lambda_role.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = [
-          "logs:CreateLogGroup",
-          "logs:CreateLogStream",
-          "logs:PutLogEvents"
-        ]
-        Effect   = "Allow"
-        Resource = "arn:aws:logs:*:*:*"
-      }
-    ]
-  })
-}
-
-resource "aws_lambda_function" "lambda_function" {
-  function_name = var.lambda_function_name
-  role          = aws_iam_role.lambda_role.arn 
-  handler       = "index.handler"
-  runtime       = "python3.9"
-
-  filename = "placeholder.zip" 
+  runtime = "python3.14"
 
   environment {
     variables = {
-      DATABASE_NAME = var.dynamodb_table_name
-      BUCKET_ARN    = var.s3_bucket_arn
-      ENV           = var.environment
+      ENVIRONMENT = var.environment
+      LOG_LEVEL   = "info"
+      dynamodb_table_name = var.dynamodb_table_name
     }
+  }
+
+  tags = {
+    Environment = var.environment
+    Application = "example"
+  }
+}
+
+# Lambda signup function
+resource "aws_lambda_function" "signup_function" {
+  filename      = data.archive_file.signup.output_path
+  function_name = "signup_function"
+  role          = var.signup_role_arn
+  handler       = "signup.handler"
+  code_sha256   = data.archive_file.signup.output_base64sha256
+
+  runtime       = "python3.14"
+
+  environment {
+    variables = {
+      ENVIRONMENT         = "development"
+      LOG_LEVEL           = "info"
+      dynamodb_table_name = var.dynamodb_table_name
+    }
+  }
+
+  tags = {
+    Environment = "development"
+    Application = "example"
   }
 }
